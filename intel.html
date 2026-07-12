@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<!-- Fixed Dark Mode Root Binding -->
+<html lang="en" x-data="studyDashboard()" :class="{ 'dark': isDark }">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X40DE | Ultimate JEE 2027 Dashboard</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { brand: { 500: '#6366f1', 600: '#4f46e5' } },
+                    animation: { 
+                        'blob': 'blob 10s infinite', 
+                        'float-1': 'float1 8s ease-in-out infinite',
+                        'float-2': 'float2 10s ease-in-out infinite',
+                        'float-3': 'float3 9s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float1: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-20px) rotate(10deg)' },
+                        },
+                        float2: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                            '50%': { transform: 'translateY(25px) rotate(-15deg)' },
+                        },
+                        float3: {
+                            '0%, 100%': { transform: 'translateY(0) scale(1)' },
+                            '50%': { transform: 'translateY(-15px) scale(1.1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js, Chart.js, Particles -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        /* Anti-Flicker */
+        [x-cloak] { display: none !important; }
+
+        /* MATTE BLACK DARK MODE FOCUS */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .dark body { background-color: #000000 !important; }
+        
+        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        
+        /* Checkbox & Task UI */
+        .task-checkbox, .premium-checkbox {
+            appearance: none; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); flex-shrink: 0; background: rgba(255,255,255,0.8);
+        }
+        .task-checkbox:active, .premium-checkbox:active { transform: scale(0.85); }
+        .dark .task-checkbox, .dark .premium-checkbox { border-color: #334155; background: rgba(0,0,0,0.5); }
+        .task-checkbox:checked, .premium-checkbox:checked { background-color: #6366f1; border-color: #6366f1; transform: scale(1.05); }
+        .task-checkbox:checked::after, .premium-checkbox:checked::after { content: '\f00c'; font-family: 'FontAwesome'; color: white; font-size: 12px; font-weight: bold; }
+        .sub-checkbox { width: 18px; height: 18px; border-radius: 4px; border-width: 1.5px; }
+        .sub-checkbox:checked::after { font-size: 10px; color: white; }
+        
+        /* Glowing SVG Rings */
+        .progress-ring__circle { transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .loader { border: 3px solid rgba(99,102,241,0.2); border-left-color: #6366f1; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        .dark .loader { border: 3px solid rgba(255,255,255,0.1); border-left-color: #6366f1; }
+        
+        button, a { transition: transform 0.15s ease-out, background-color 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out; }
+        button:active { transform: scale(0.92) !important; }
+        
+        /* Edge Glow Animations */
+        @keyframes edgeGlow {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); border-color: rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0); border-color: rgba(168, 85, 247, 0.6); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); border-color: rgba(99, 102, 241, 0.5); }
+        }
+        .btn-edge-glow { animation: edgeGlow 2.5s infinite; border: 1px solid transparent; }
+        .btn-edge-glow:hover { animation: none; box-shadow: 0 0 15px rgba(99, 102, 241, 0.6); border-color: #6366f1; }
+
+        @keyframes edgeGlowRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); border-color: rgba(239, 68, 68, 0.7); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); border-color: rgba(239, 68, 68, 0.5); }
+        }
+        .btn-edge-glow-red { animation: edgeGlowRed 2.5s infinite; border: 1px solid transparent; }
+        .btn-edge-glow-red:hover { animation: none; box-shadow: 0 0 15px rgba(239, 68, 68, 0.6); border-color: #ef4444; }
+
+        .analytics-input { background-color: #0a0a0a; border: 1px solid #1e293b; color: #f8fafc; transition: all 0.3s ease; }
+        .analytics-input:focus { border-color: #6366f1; outline: none; box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+        .light-analytics-input { background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; transition: all 0.3s ease; }
+        .light-analytics-input:focus { border-color: #6366f1; outline: none; box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+
+        /* ========================================== */
+        /* X40DE CINEMATIC ANIME CELEBRATION CSS      */
+        /* ========================================== */
+        .x40de-celebration-wrapper {
+            position: fixed; inset: 0; z-index: 9999; pointer-events: none; 
+            display: flex; align-items: flex-end; justify-content: flex-end; overflow: hidden;
+        }
+        .x40de-backdrop {
+            position: absolute; inset: 0; background: rgba(0, 0, 0, 0); backdrop-filter: blur(0px);
+        }
+        .x40de-glass-enter { animation: glassFadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .x40de-glass-exit { animation: glassFadeOut 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        
+        .x40de-character-box {
+            position: fixed; z-index: 10000; 
+            right: 40px; bottom: 120px; /* Perfectly moved up from the bottom */
+            display: flex; flex-direction: column; align-items: center;
+            filter: drop-shadow(0 0 25px rgba(99, 102, 241, 0.6));
+        }
+        
+        .x40de-character-enter { animation: charFadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .x40de-character-exit { animation: charFadeOutDown 0.5s cubic-bezier(0.36, 0, 0.66, -0.56) forwards; }
+
+        .x40de-anime-img {
+            width: 220px; height: auto; border-radius: 24px;
+            border: 2px solid rgba(99, 102, 241, 0.8);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .x40de-anime-bubble {
+            position: absolute; 
+            top: -50px; /* Positioned right near her head */
+            right: 180px; 
+            background: rgba(17, 17, 17, 0.95); backdrop-filter: blur(10px);
+            padding: 12px 24px; border-radius: 20px 20px 0px 20px; 
+            font-weight: 800; font-size: 14px; color: #fff;
+            border: 2px solid #6366f1; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            animation: floatBubble 3s ease-in-out infinite; max-width: 280px; text-align: center;
+        }
+
+        @keyframes glassFadeIn { 0% { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0px); } 100% { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); } }
+        @keyframes glassFadeOut { 0% { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); } 100% { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0px); } }
+        @keyframes charFadeInUp { 0% { opacity: 0; transform: translateY(150px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes charFadeOutDown { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(100px) scale(0.9); } }
+        @keyframes floatBubble { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#000000] dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- DYNAMIC BACKGROUND -->
+    <div class="fixed inset-0 z-[-2] overflow-hidden pointer-events-none opacity-50 dark:opacity-40 transition-opacity">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-500/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-purple-500/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-blue-500/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" style="animation-delay: 4s;"></div>
+    </div>
+    <div id="particles-js" :class="isDark ? 'opacity-40' : 'opacity-60'"></div>
+
+    <!-- NOTIFICATION TOAST SYSTEM -->
+    <div class="fixed top-6 right-6 z-[300] flex flex-col gap-3 pointer-events-none">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div x-transition.duration.300ms class="px-5 py-4 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-3 backdrop-blur-xl text-slate-800 dark:text-white pointer-events-auto transform border transition-colors"
+                 :class="toast.type === 'reward' ? 'bg-brand-50 dark:bg-brand-500/90 border-brand-200 dark:border-brand-400' : (toast.type === 'danger' ? 'bg-red-50 dark:bg-red-500/90 border-red-200 dark:border-red-400' : 'bg-white/90 dark:bg-[#111111]/90 border-slate-200 dark:border-slate-700')">
+                <i class="fa-solid" :class="toast.type === 'reward' ? 'fa-bolt text-yellow-500 dark:text-yellow-300' : (toast.type === 'danger' ? 'fa-triangle-exclamation text-red-500 dark:text-white' : 'fa-circle-check text-green-500 dark:text-green-400')"></i>
+                <span x-text="toast.message"></span>
+            </div>
+        </template>
+    </div>
+
+    <!-- 0. SECURE LOCK SYSTEM (WITH STUDY ART & PENALTY) -->
+    <div x-show="!isUnlocked" x-cloak class="fixed inset-0 z-[250] flex items-center justify-center bg-slate-50 dark:bg-[#000000] px-4 overflow-hidden transition-colors duration-300">
+        <div class="absolute inset-0 pointer-events-none opacity-20 dark:opacity-10 text-brand-500 text-6xl">
+            <i class="fa-solid fa-book-open absolute top-[15%] left-[20%] animate-float-1"></i>
+            <i class="fa-solid fa-atom absolute top-[30%] right-[25%] animate-float-2 text-purple-500"></i>
+            <i class="fa-solid fa-square-root-variable absolute bottom-[20%] left-[30%] animate-float-3 text-green-500"></i>
+            <i class="fa-solid fa-rocket absolute bottom-[30%] right-[15%] animate-float-1 text-orange-500" style="animation-delay: 2s;"></i>
+        </div>
+
+        <div class="bg-white/90 dark:bg-[#111111]/90 backdrop-blur-xl p-10 rounded-[2rem] shadow-[0_0_50px_rgba(99,102,241,0.1)] border border-slate-200 dark:border-slate-800 max-w-sm w-full text-center relative z-10 transition-colors">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-500 to-transparent opacity-50"></div>
+            
+            <div class="w-20 h-20 bg-brand-50 dark:bg-brand-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-brand-500 text-3xl shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            
+            <h1 class="text-2xl font-extrabold mb-2 tracking-tight text-slate-800 dark:text-white uppercase">Restricted Access</h1>
+            <p class="text-slate-500 mb-8 text-xs font-bold tracking-widest uppercase">System Initialization Required</p>
+            
+            <div x-show="lockTimeoutEnd && Date.now() < lockTimeoutEnd" x-cloak class="text-red-500 bg-red-50 dark:bg-red-500/10 p-3 rounded-xl mb-4 border border-red-200 dark:border-red-900/50">
+                <p class="text-xs font-bold uppercase tracking-wider mb-1"><i class="fa-solid fa-triangle-exclamation animate-pulse"></i> Access Denied</p>
+                <p class="text-sm font-extrabold">Wait <span x-text="timeRemaining"></span></p>
+            </div>
+
+            <form @submit.prevent="unlockSystem">
+                <input type="password" x-model="lockPasswordInput" placeholder="Enter Protocol Code" required
+                       :disabled="lockTimeoutEnd && Date.now() < lockTimeoutEnd"
+                       class="w-full bg-slate-50 dark:bg-[#050505] border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-center font-bold text-slate-800 dark:text-white focus:outline-none focus:border-brand-500 transition mb-6 shadow-inner tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
+                <button type="submit" :disabled="lockTimeoutEnd && Date.now() < lockTimeoutEnd" 
+                        class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-brand-500/20 transition-all btn-edge-glow disabled:opacity-50 disabled:cursor-not-allowed">
+                    Unlock System <i class="fa-solid fa-fingerprint ml-2"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 1. INITIALIZATION / REBOOT SCREEN -->
+    <div x-show="isUnlocked && (!isLoggedIn || isRebooting)" x-cloak x-transition.opacity.duration.500ms class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-50/90 dark:bg-[#000000]/90 px-4 backdrop-blur-xl transition-colors">
+        <div x-show="isRebooting" class="text-center flex flex-col items-center">
+            <div class="loader mb-4 !w-12 !h-12 !border-4"></div>
+            <h2 class="text-xl font-bold text-brand-500 animate-pulse">Formatting Reality...</h2>
+            <p class="text-slate-500 text-sm mt-2">Creating a fresh slate for you.</p>
+        </div>
+        <div x-show="!isRebooting" class="bg-white/90 dark:bg-[#111111]/90 backdrop-blur-xl p-10 rounded-[2rem] shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full text-center transition-colors">
+            <div class="w-20 h-20 bg-brand-50 dark:bg-brand-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-brand-500 text-4xl btn-edge-glow">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold mb-2 tracking-tight text-slate-800 dark:text-white">X40DE</h1>
+            <p class="text-slate-500 dark:text-slate-400 mb-8 text-sm font-medium">What should I call you, champion?</p>
+            <form @submit.prevent="login">
+                <input type="text" x-model="usernameInput" placeholder="Enter your name" required
+                       class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-center font-bold text-slate-800 dark:text-white focus:outline-none focus:border-brand-500 transition mb-4 shadow-inner">
+                <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-brand-500/20 transition-all btn-edge-glow">
+                    Step Into The Zone <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MAIN DASHBOARD -->
+    <main x-show="isUnlocked && isLoggedIn && !isRebooting" x-cloak x-transition.opacity.duration.800ms class="flex-grow z-10 p-4 md:p-8 max-w-[1500px] mx-auto w-full mb-24">
+        
+        <!-- HEADER (XP & Controls) -->
+        <header class="flex flex-col xl:flex-row justify-between items-center mb-6 gap-6 bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-6 rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800/80 transition-colors">
+            <div class="min-w-max text-center xl:text-left">
+                <h1 class="text-3xl font-extrabold tracking-tight mb-1 text-slate-800 dark:text-white flex items-center gap-3 justify-center xl:justify-start">
+                    X40DE <span class="text-brand-500 text-sm bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-transparent px-3 py-1 rounded-full font-bold">Workspace</span>
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mt-2">
+                    Hey <span class="font-bold text-slate-700 dark:text-slate-300" x-text="username"></span>, let's make today count.
+                </p>
+            </div>
+
+            <!-- ANIMATED XP Bar -->
+            <div class="flex-grow w-full max-w-xl xl:mx-8">
+                <div class="flex justify-between text-sm font-bold mb-3">
+                    <span class="text-brand-600 dark:text-brand-400 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-fire text-orange-500"></i> Level <span x-text="level"></span></span>
+                    <span class="text-slate-600 dark:text-slate-400"><span x-text="xp"></span> / <span x-text="goalXp"></span> XP</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-800/80 rounded-full h-4 overflow-hidden border border-slate-300 dark:border-slate-700 shadow-inner relative transition-colors">
+                    <div class="bg-gradient-to-r from-brand-500 via-purple-500 to-brand-400 h-full rounded-full transition-all duration-[1500ms] ease-out" :style="`width: ${loaded ? xpPercent : 0}%`"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center xl:justify-end items-center gap-3 w-full xl:w-auto">
+                <button @click="isPendingOpen = true" class="h-12 px-5 rounded-2xl flex items-center justify-center gap-2 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 font-bold text-sm btn-edge-glow-red">
+                    <i class="fa-solid fa-triangle-exclamation"></i> <span class="hidden md:inline">Pending</span> <span class="bg-red-500 text-white text-xs px-2.5 py-0.5 rounded-full" x-text="backlog.length"></span>
+                </button>
+                <button @click="isHistoryOpen = true" class="h-12 px-5 rounded-2xl flex items-center justify-center gap-2 bg-slate-100 dark:bg-[#111111] text-slate-600 dark:text-slate-300 font-bold text-sm btn-edge-glow">
+                    <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> <span class="hidden md:inline">History</span>
+                </button>
+                <button @click="isSupportOpen = true" class="h-12 px-5 rounded-2xl flex items-center justify-center gap-2 bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold text-sm btn-edge-glow">
+                    <i class="fa-solid fa-comment-dots text-lg"></i> <span class="hidden md:inline">Coach</span>
+                </button>
+                <button @click="isSettingsOpen = true" class="w-12 h-12 rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-[#111111] text-lg text-slate-600 dark:text-slate-400 btn-edge-glow">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <button @click="toggleTheme()" class="w-12 h-12 rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-[#111111] text-lg text-slate-600 dark:text-slate-400 btn-edge-glow">
+                    <i class="fa-solid" :class="isDark ? 'fa-sun text-yellow-500' : 'fa-moon text-slate-700'"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- COUNTDOWNS -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <template x-for="timer in countdowns" :key="timer.title">
+                <div class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 text-center hover:border-brand-500/30 transition-colors">
+                    <h3 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3" x-text="timer.title"></h3>
+                    <div class="text-3xl font-mono font-bold text-slate-800 dark:text-white" x-text="timer.timeLeft"></div>
+                </div>
+            </template>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- DAILY PCM LECTURE/DPP PLANNER              -->
+        <!-- ========================================== -->
+        <section class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 mb-10 shadow-sm transition-colors">
+            <header class="flex items-center gap-4 mb-8 border-b border-slate-200 dark:border-slate-800 pb-6">
+                <div class="w-12 h-12 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/30 flex items-center justify-center text-orange-500 text-xl btn-edge-glow">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-white">Daily PCM Protocol</h2>
+                    <p class="text-slate-500 text-sm font-medium">Track your active daily sessions. Auto-resets at 4:00 AM.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <template x-for="subject in ['physics', 'chemistry', 'maths']" :key="'daily'+subject">
+                    <div class="bg-slate-50 dark:bg-[#111111] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden transition-colors">
+                        <div class="absolute top-0 left-0 w-full h-1" :class="subject === 'physics' ? 'bg-blue-500' : (subject === 'chemistry' ? 'bg-green-500' : 'bg-purple-500')"></div>
+                        <h3 class="text-lg font-bold mb-5 capitalize flex items-center gap-2 text-slate-800 dark:text-white">
+                            <i class="fa-solid" :class="subject === 'physics' ? 'fa-atom text-blue-500' : (subject === 'chemistry' ? 'fa-flask text-green-500' : 'fa-square-root-variable text-purple-500')"></i>
+                            <span x-text="subject"></span>
+                        </h3>
+                        <div class="space-y-3">
+                            <template x-for="(val, key) in dailyPlanner[subject]" :key="'daily'+subject+key">
+                                <label class="flex items-center gap-3 p-3 rounded-xl hover:bg-white dark:hover:bg-[#151515] transition cursor-pointer border border-transparent hover:border-slate-300 dark:hover:border-slate-700/50 group">
+                                    <input type="checkbox" class="task-checkbox" x-model="dailyPlanner[subject][key]" @change="handleDailyChange($event.target.checked)">
+                                    <span class="capitalize text-sm font-bold transition-all" 
+                                          :class="dailyPlanner[subject][key] ? 'line-through text-slate-400 opacity-60' : 'text-slate-700 dark:text-slate-200'"
+                                          x-text="key === 'hw' ? 'H.W / DPP' : key"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SYLLABUS OVERVIEW (ANIMATED CIRCULAR RINGS)-->
+        <!-- ========================================== -->
+        <section class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 mb-10 flex flex-col xl:flex-row justify-between items-center gap-8 shadow-sm transition-colors">
+            <div class="text-center xl:text-left w-full xl:w-1/3">
+                <h1 class="text-2xl font-extrabold tracking-tight mb-2 flex items-center justify-center xl:justify-start gap-3 text-slate-800 dark:text-white">
+                    <div class="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/30 flex items-center justify-center text-green-500 btn-edge-glow">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </div>
+                    Syllabus Mastery
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-sm">Track micro-progress across Class 11 & 12.</p>
+                
+                <div class="mt-6 w-full">
+                    <div class="flex justify-between text-xs font-bold mb-2 uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span>Overall Completion</span>
+                        <span class="text-slate-800 dark:text-white" x-text="calcOverall() + '%'"></span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-[#111111] rounded-full h-3 border border-slate-300 dark:border-slate-800 relative overflow-hidden shadow-inner transition-colors">
+                        <div class="bg-gradient-to-r from-brand-500 to-purple-500 h-full rounded-full transition-all duration-[1500ms] ease-out" :style="`width: ${loaded ? calcOverall() : 0}%`"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rings -->
+            <div class="flex justify-center gap-6 xl:gap-12 w-full xl:w-2/3 flex-wrap">
+                <div class="flex flex-col items-center">
+                    <div class="relative w-24 h-24">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle class="text-slate-200 dark:text-[#111111] stroke-current transition-colors" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                            <circle class="text-blue-500 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" :stroke-dasharray="251.2" :stroke-dashoffset="loaded ? 251.2 - (251.2 * calcSubject('physics')) / 100 : 251.2" transform="rotate(-90 50 50)"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                            <span class="text-lg font-bold text-slate-800 dark:text-white" x-text="calcSubject('physics') + '%'"></span>
+                        </div>
+                    </div>
+                    <span class="mt-3 text-xs font-bold uppercase tracking-widest text-blue-500">Physics</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="relative w-24 h-24">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle class="text-slate-200 dark:text-[#111111] stroke-current transition-colors" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                            <circle class="text-green-500 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" :stroke-dasharray="251.2" :stroke-dashoffset="loaded ? 251.2 - (251.2 * calcSubject('chemistry')) / 100 : 251.2" transform="rotate(-90 50 50)"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                            <span class="text-lg font-bold text-slate-800 dark:text-white" x-text="calcSubject('chemistry') + '%'"></span>
+                        </div>
+                    </div>
+                    <span class="mt-3 text-xs font-bold uppercase tracking-widest text-green-500">Chemistry</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="relative w-24 h-24">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle class="text-slate-200 dark:text-[#111111] stroke-current transition-colors" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                            <circle class="text-purple-500 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" :stroke-dasharray="251.2" :stroke-dashoffset="loaded ? 251.2 - (251.2 * calcSubject('maths')) / 100 : 251.2" transform="rotate(-90 50 50)"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                            <span class="text-lg font-bold text-slate-800 dark:text-white" x-text="calcSubject('maths') + '%'"></span>
+                        </div>
+                    </div>
+                    <span class="mt-3 text-xs font-bold uppercase tracking-widest text-purple-500">Maths</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SYLLABUS TABS & ACCORDION -->
+        <div class="flex flex-wrap gap-4 justify-center mb-8">
+            <button @click="activeTab = 'physics'" class="px-8 py-3 rounded-2xl font-bold text-sm transition-all duration-300 border flex items-center gap-2 btn-edge-glow" :class="activeTab === 'physics' ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-400 border-blue-200 dark:border-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.15)]' : 'bg-white dark:bg-[#111111] text-slate-500 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'"><i class="fa-solid fa-atom"></i> Physics</button>
+            <button @click="activeTab = 'chemistry'" class="px-8 py-3 rounded-2xl font-bold text-sm transition-all duration-300 border flex items-center gap-2 btn-edge-glow" :class="activeTab === 'chemistry' ? 'bg-green-50 dark:bg-green-500/10 text-green-500 dark:text-green-400 border-green-200 dark:border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.15)]' : 'bg-white dark:bg-[#111111] text-slate-500 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'"><i class="fa-solid fa-flask"></i> Chemistry</button>
+            <button @click="activeTab = 'maths'" class="px-8 py-3 rounded-2xl font-bold text-sm transition-all duration-300 border flex items-center gap-2 btn-edge-glow" :class="activeTab === 'maths' ? 'bg-purple-50 dark:bg-purple-500/10 text-purple-500 dark:text-purple-400 border-purple-200 dark:border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.15)]' : 'bg-white dark:bg-[#111111] text-slate-500 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'"><i class="fa-solid fa-square-root-variable"></i> Mathematics</button>
+        </div>
+
+        <section class="mb-10 w-full">
+            <template x-for="(subjectData, subjectName) in syllabus" :key="subjectName">
+                <div x-show="activeTab === subjectName" x-transition.opacity.duration.400ms class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Class 11 Section -->
+                    <div class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl border border-slate-200 dark:border-slate-800/80 p-6 rounded-[2rem] h-max transition-colors">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-slate-300">Class 11</span>
+                            <h2 class="text-xl font-bold capitalize" :class="getColorClass(subjectName)" x-text="subjectName"></h2>
+                        </div>
+                        <div class="space-y-3">
+                            <template x-for="chapter in subjectData.class11" :key="chapter.id">
+                                <div class="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden transition-all duration-300" x-data="{ open: false }" :class="open ? 'ring-1 ring-slate-300 dark:ring-slate-700 shadow-lg' : 'hover:border-slate-300 dark:hover:border-slate-700'">
+                                    <div class="p-4 flex items-center justify-between cursor-pointer select-none group" @click="open = !open">
+                                        <div class="flex items-center gap-4 flex-grow">
+                                            <input type="checkbox" class="premium-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.main" @click.stop @change="handleMainChange($event.target.checked, chapter)">
+                                            <div class="flex flex-col flex-grow pr-4">
+                                                <span class="text-sm font-bold transition-colors group-hover:text-brand-500" :class="chapter.main ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200'" x-text="chapter.name"></span>
+                                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 rounded-full mt-2 overflow-hidden flex transition-colors">
+                                                    <div class="h-full transition-all duration-500" :class="getBgColorClass(subjectName)" :style="`width: ${getChapterProgress(chapter)}%`"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-300" :class="open ? 'rotate-180' : ''"></i>
+                                    </div>
+                                    <div x-show="open" x-collapse>
+                                        <div class="p-4 pt-0 border-t border-slate-100 dark:border-slate-800/50 bg-slate-50 dark:bg-[#111111] grid grid-cols-2 gap-3 transition-colors">
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.revision" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">🔄 Revision</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.dpp" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">📝 H.W / DPP</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.module" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">📚 Module Ex.</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.pyq" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">🎯 PYQs</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Class 12 Section -->
+                    <div class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl border border-slate-200 dark:border-slate-800/80 p-6 rounded-[2rem] h-max transition-colors">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-slate-300">Class 12</span>
+                            <h2 class="text-xl font-bold capitalize" :class="getColorClass(subjectName)" x-text="subjectName"></h2>
+                        </div>
+                        <div class="space-y-3">
+                            <template x-for="chapter in subjectData.class12" :key="chapter.id">
+                                <div class="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden transition-all duration-300" x-data="{ open: false }" :class="open ? 'ring-1 ring-slate-300 dark:ring-slate-700 shadow-lg' : 'hover:border-slate-300 dark:hover:border-slate-700'">
+                                    <div class="p-4 flex items-center justify-between cursor-pointer select-none group" @click="open = !open">
+                                        <div class="flex items-center gap-4 flex-grow">
+                                            <input type="checkbox" class="premium-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.main" @click.stop @change="handleMainChange($event.target.checked, chapter)">
+                                            <div class="flex flex-col flex-grow pr-4">
+                                                <span class="text-sm font-bold transition-colors group-hover:text-brand-500" :class="chapter.main ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200'" x-text="chapter.name"></span>
+                                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 rounded-full mt-2 overflow-hidden flex transition-colors">
+                                                    <div class="h-full transition-all duration-500" :class="getBgColorClass(subjectName)" :style="`width: ${getChapterProgress(chapter)}%`"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-300" :class="open ? 'rotate-180' : ''"></i>
+                                    </div>
+                                    <div x-show="open" x-collapse>
+                                        <div class="p-4 pt-0 border-t border-slate-100 dark:border-slate-800/50 bg-slate-50 dark:bg-[#111111] grid grid-cols-2 gap-3 transition-colors">
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.revision" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">🔄 Revision</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.dpp" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">📝 H.W / DPP</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.module" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">📚 Module Ex.</span>
+                                            </label>
+                                            <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white dark:hover:bg-[#1a1a1a] transition cursor-pointer border border-transparent hover:border-slate-200 dark:border-slate-800 group/sub">
+                                                <input type="checkbox" class="premium-checkbox sub-checkbox" :class="getColorClass(subjectName, true)" x-model="chapter.pyq" @change="handleSubChange($event.target.checked, chapter)">
+                                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover/sub:text-slate-800 dark:group-hover/sub:text-slate-200 transition-colors">🎯 PYQs</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <!-- To-Do & Journal -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+            <div class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 flex flex-col h-[420px] transition-colors">
+                <h2 class="text-lg font-bold mb-6 flex items-center gap-3 text-slate-800 dark:text-white">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-transparent text-brand-500 btn-edge-glow"><i class="fa-solid fa-list-check"></i></div>
+                    Side Quests
+                </h2>
+                <div class="flex-grow space-y-3 mb-4 overflow-y-auto pr-2">
+                    <template x-for="todo in todos" :key="todo.id">
+                        <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-[#111111] rounded-2xl border border-slate-200 dark:border-slate-800/80 transition hover:border-slate-300 dark:hover:border-slate-700">
+                            <label class="flex items-center gap-3 cursor-pointer flex-grow">
+                                <input type="checkbox" class="task-checkbox" x-model="todo.done" @change="saveData()">
+                                <span class="text-sm font-semibold transition-all" :class="todo.done ? 'line-through text-slate-400 opacity-60' : 'text-slate-700 dark:text-slate-200'" x-text="todo.text"></span>
+                            </label>
+                            <button @click="deleteTodo(todo.id)" class="text-slate-400 hover:text-red-500 transition p-2"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </template>
+                    <div x-show="todos.length === 0" class="text-sm text-slate-500 font-medium text-center mt-10">No side quests yet. Keep your focus on syllabus tasks!</div>
+                </div>
+                <form @submit.prevent="addTodo" class="flex gap-2 relative mt-auto">
+                    <input type="text" x-model="todoInput" placeholder="Add a quick task..." class="w-full bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition shadow-inner">
+                    <button type="submit" class="absolute right-2 top-2 bottom-2 bg-brand-500 hover:bg-brand-600 text-white px-5 rounded-xl text-sm transition btn-edge-glow"><i class="fa-solid fa-plus"></i></button>
+                </form>
+            </div>
+
+            <div class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 flex flex-col h-[420px] transition-colors">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold flex items-center gap-3 text-slate-800 dark:text-white">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-transparent text-orange-500 btn-edge-glow"><i class="fa-solid fa-pen-nib"></i></div>
+                        Brain Dump
+                    </h2>
+                    <button @click="manualJournalSave" class="text-xs bg-slate-800 dark:bg-white text-white dark:text-slate-900 font-bold px-5 py-2.5 rounded-xl transition shadow-lg btn-edge-glow">Save Notes</button>
+                </div>
+                <textarea x-model="journal" @input="saveData" placeholder="Spill your thoughts here... How was the study session? What distracted you? Write it down to clear your mind. (Auto-archives at 4:00 AM)" class="w-full flex-grow bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition resize-none text-slate-700 dark:text-slate-200 shadow-inner"></textarea>
+            </div>
+        </section>
+
+        <!-- ANALYTICS CORE -->
+        <section class="bg-white/60 dark:bg-[#0a0a0a]/60 backdrop-blur-xl p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800/80 mb-10 transition-colors">
+            <header class="flex items-center gap-4 mb-8 border-b border-slate-200 dark:border-slate-800 pb-6">
+                <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-purple-500 text-xl btn-edge-glow">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-white">Analytics Core</h2>
+                    <p class="text-slate-500 text-sm font-medium">Test Marks Tracker & History Database</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white dark:bg-[#111111] p-6 rounded-[1.5rem] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col transition-colors">
+                    <h3 class="text-base font-bold mb-6 flex items-center gap-2 text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-plus text-brand-500"></i> Log New Test
+                    </h3>
+                    <form @submit.prevent="addTest" class="flex flex-col gap-4 flex-grow justify-between">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Test Name / Code</label>
+                            <input type="text" x-model="newTestName" placeholder="e.g. AITS Part-1" required class="w-full rounded-xl px-4 py-3 text-sm font-bold shadow-inner" :class="isDark ? 'analytics-input' : 'light-analytics-input'">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Subject Category</label>
+                            <select x-model="newTestSubject" required class="w-full rounded-xl px-4 py-3 text-sm font-bold cursor-pointer shadow-inner" :class="isDark ? 'analytics-input' : 'light-analytics-input'">
+                                <option value="Full Syllabus (PCM)">Full Syllabus (PCM)</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Mathematics">Mathematics</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Marks</label>
+                                <input type="number" x-model="newTestMarks" placeholder="0" required min="0" class="w-full rounded-xl px-4 py-3 text-sm font-bold shadow-inner" :class="isDark ? 'analytics-input' : 'light-analytics-input'">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Total</label>
+                                <input type="number" x-model="newTestTotal" placeholder="300" required min="1" class="w-full rounded-xl px-4 py-3 text-sm font-bold shadow-inner" :class="isDark ? 'analytics-input' : 'light-analytics-input'">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3.5 rounded-xl mt-4 flex items-center justify-center gap-2 shadow-lg shadow-brand-500/20 transition btn-edge-glow">
+                            <i class="fa-solid fa-floppy-disk"></i> Secure Data
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white dark:bg-[#111111] p-6 rounded-[1.5rem] border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-2 flex flex-col h-[400px] transition-colors">
+                    <h3 class="text-base font-bold mb-4 flex items-center gap-2 text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-wave-square text-purple-500"></i> Performance Trajectory
+                    </h3>
+                    <div class="flex-grow relative w-full h-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white dark:bg-[#111111] rounded-[1.5rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+                    <h3 class="text-base font-bold flex items-center gap-2 text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-server text-green-500"></i> Encrypted Database History
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[800px]">
+                        <thead>
+                            <tr class="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-[#0a0a0a]">
+                                <th class="px-6 py-4">Date</th>
+                                <th class="px-6 py-4">Test Name</th>
+                                <th class="px-6 py-4">Subject</th>
+                                <th class="px-6 py-4">Score</th>
+                                <th class="px-6 py-4">Percentage</th>
+                                <th class="px-6 py-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800/80 bg-white dark:bg-[#111111]">
+                            <template x-for="test in testDatabase.slice().reverse()" :key="test.id">
+                                <tr class="hover:bg-slate-50 dark:hover:bg-[#151515] transition-colors">
+                                    <td class="px-6 py-4 text-sm text-slate-500 font-medium" x-text="test.date"></td>
+                                    <td class="px-6 py-4 text-sm font-bold text-slate-800 dark:text-white" x-text="test.name"></td>
+                                    <td class="px-6 py-4 text-sm">
+                                        <span class="px-2.5 py-1 rounded bg-slate-100 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700/50 text-xs font-semibold text-slate-600 dark:text-slate-300" x-text="test.subject"></span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm font-mono font-medium text-slate-600 dark:text-slate-300">
+                                        <span x-text="test.marksObtained"></span> <span class="text-slate-400">/ <span x-text="test.totalMarks"></span></span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold border"
+                                              :class="test.percentage < 40 ? 'text-red-500 bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20' : (test.percentage < 75 ? 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-500/10 border-yellow-200 dark:border-yellow-500/20' : 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-500/10 border-green-200 dark:border-green-500/20')"
+                                              x-text="test.percentage + '%'"></span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <button @click="deleteTestRecord(test.id)" class="text-slate-400 hover:text-red-500 transition-colors active:scale-90 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <div x-show="testDatabase.length === 0" class="text-center py-12 bg-white dark:bg-[#111111]">
+                        <div class="text-slate-300 dark:text-slate-700 text-5xl mb-4"><i class="fa-solid fa-box-open"></i></div>
+                        <p class="text-slate-500 font-bold text-sm">Database is empty. Log your first test above.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3. AI COACH MODAL -->
+    <div x-show="isSupportOpen" x-cloak class="fixed inset-0 z-[100] flex justify-end">
+        <div x-show="isSupportOpen" x-transition.opacity @click="isSupportOpen = false" class="absolute inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-md transition-colors"></div>
+        <div x-show="isSupportOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" 
+             class="relative w-full max-w-lg bg-slate-50 dark:bg-[#0a0a0a] h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col transition-colors">
+            
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-[#0a0a0a] transition-colors">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-500 flex items-center justify-center text-white"><i class="fa-solid fa-robot"></i></div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800 dark:text-white leading-tight">Your Coach</h2>
+                        <p class="text-xs text-green-500 font-bold">● Online & Ready</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button @click="toggleLanguage" class="flex items-center gap-2 bg-slate-100 dark:bg-[#111111] hover:bg-slate-200 dark:hover:bg-[#1a1a1a] text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition btn-edge-glow">
+                        <span x-text="coachLang === 'en' ? 'EN' : 'हिन्दी'"></span> <i class="fa-solid fa-language text-brand-500"></i>
+                    </button>
+                    <button @click="isSupportOpen = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#111111] hover:bg-slate-200 dark:hover:bg-[#1a1a1a] flex items-center justify-center transition text-slate-500 active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- CHAT AREA -->
+            <div class="p-6 flex-grow overflow-y-auto space-y-4 bg-slate-100 dark:bg-[#050505] transition-colors" id="chat-container">
+                <div class="flex justify-start">
+                    <div class="max-w-[85%] p-4 rounded-2xl text-sm font-medium shadow-sm bg-white dark:bg-[#111111] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-tl-none" 
+                         x-html="coachLang === 'en' ? '<strong>Hey champion!</strong> What\'s bothering you today? Backlogs, sleep, phone addiction, or just feeling low? Tell me, I am here to fix it.' : '<strong>Kaisa hai bhai?</strong> Aaj kya dikkat aa rahi hai? Backlog zyada hai, neend aa rahi hai, ya phone ne pareshan kiya hai? Bindaas bata, main solve karta hu.'">
+                    </div>
+                </div>
+                <template x-for="msg in supportMessages" :key="msg.id">
+                    <div class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
+                        <div class="max-w-[85%] p-4 rounded-2xl text-sm font-medium shadow-sm" :class="msg.role === 'user' ? 'bg-brand-500 text-white rounded-tr-none' : 'bg-white dark:bg-[#111111] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-tl-none'">
+                            <span x-html="msg.text"></span>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="isSupportTyping" class="flex justify-start">
+                    <div class="bg-white dark:bg-[#111111] border border-slate-200 dark:border-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm flex gap-1 items-center h-12">
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUGGESTION CHIPS -->
+            <div class="px-4 py-3 bg-white dark:bg-[#0a0a0a] border-t border-slate-200 dark:border-slate-800 flex gap-2 overflow-x-auto hide-scrollbar transition-colors">
+                <template x-for="sug in currentSuggestions" :key="sug">
+                    <button @click="supportInput = sug; askSupport()" class="text-xs font-bold px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#111111] text-slate-600 dark:text-slate-400 hover:bg-brand-500 hover:text-white dark:hover:bg-brand-500 dark:hover:text-white transition whitespace-nowrap flex-shrink-0 border border-slate-200 dark:border-slate-800 shadow-sm active:scale-95">
+                        <span x-text="sug"></span>
+                    </button>
+                </template>
+            </div>
+
+            <form @submit.prevent="askSupport" class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#050505] flex gap-2 transition-colors">
+                <input type="text" x-model="supportInput" placeholder="Message your coach..." class="flex-grow bg-white dark:bg-[#111111] border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5 text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition shadow-inner">
+                <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-white px-5 rounded-2xl transition btn-edge-glow"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. DATE-BASED HISTORY ARCHIVE -->
+    <div x-show="isHistoryOpen" x-cloak class="fixed inset-0 z-[100] flex justify-end">
+        <div x-show="isHistoryOpen" x-transition.opacity @click="isHistoryOpen = false" class="absolute inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-md transition-colors"></div>
+        <div x-show="isHistoryOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" 
+             class="relative w-full max-w-xl bg-slate-50 dark:bg-[#0a0a0a] h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col transition-colors">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-[#0a0a0a]">
+                <h2 class="text-2xl font-extrabold flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-[#111111] flex items-center justify-center text-slate-500"><i class="fa-solid fa-clock-rotate-left"></i></div> Archive</h2>
+                <button @click="isHistoryOpen = false" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 dark:bg-[#111111] hover:bg-slate-200 dark:hover:bg-[#1a1a1a] transition text-lg active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 flex-grow overflow-y-auto space-y-4 bg-slate-100 dark:bg-[#050505]">
+                <template x-for="(log, index) in history.slice().reverse()" :key="log.id">
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-[#111111] shadow-sm" x-data="{ expanded: false }">
+                        <div class="w-full p-4 flex justify-between items-center hover:bg-slate-50 dark:hover:bg-[#151515] transition cursor-pointer" @click="expanded = !expanded">
+                            <div class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-500 flex items-center justify-center"><i class="fa-regular fa-calendar"></i></div>
+                                <span x-text="log.date"></span>
+                                <i class="fa-solid fa-chevron-down transition-transform duration-300 text-slate-400 text-xs ml-1" :class="expanded ? 'rotate-180' : ''"></i>
+                            </div>
+                            <button @click.stop="deleteHistoryLog(history.length - 1 - index)" class="text-red-400 hover:text-red-600 bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 px-3 py-2 rounded-xl transition text-xs font-bold flex items-center gap-2 btn-edge-glow-red">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <div x-show="expanded" x-collapse>
+                            <div class="p-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 gap-4 bg-slate-50 dark:bg-[#0a0a0a]">
+                                <div class="bg-white dark:bg-[#111111] p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                                    <h4 class="text-xs font-extrabold text-green-500 mb-3 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-check-double"></i> Completed Tasks</h4>
+                                    <ul class="space-y-2">
+                                        <template x-for="task in log.completedTodos">
+                                            <li class="text-sm text-slate-600 dark:text-slate-300 font-medium flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-green-400 mt-1 text-xs"></i> <span x-text="task"></span>
+                                            </li>
+                                        </template>
+                                        <div x-show="log.completedTodos.length === 0" class="text-sm italic text-slate-400">No daily tasks marked complete.</div>
+                                    </ul>
+                                </div>
+                                <div class="bg-white dark:bg-[#111111] p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                                    <h4 class="text-xs font-extrabold text-orange-400 mb-3 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-book-open"></i> Journal</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 font-medium whitespace-pre-wrap" x-text="log.journal || 'No journal entry for this day.'"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="history.length === 0" class="text-center text-slate-500 text-sm mt-10 font-bold bg-white dark:bg-[#111111] p-8 rounded-2xl border border-slate-200 dark:border-slate-800">Archive is empty.<br>Data auto-saves daily at 4:00 AM.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. SETTINGS / REBOOT MODAL -->
+    <div x-show="isSettingsOpen" x-cloak class="fixed inset-0 z-[150] flex justify-center items-center px-4">
+        <div x-show="isSettingsOpen" x-transition.opacity @click="isSettingsOpen = false; isRebootConfirmOpen = false" class="absolute inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-md"></div>
+        <div x-show="isSettingsOpen" x-transition.scale class="relative w-full max-w-md bg-white dark:bg-[#0a0a0a] rounded-[2rem] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+            <div x-show="!isRebootConfirmOpen">
+                <div class="bg-slate-50 dark:bg-[#111111] p-6 flex justify-between items-center border-b border-slate-200 dark:border-slate-800">
+                    <h2 class="text-xl font-extrabold flex items-center gap-3 text-slate-800 dark:text-white"><div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-[#1a1a1a] flex items-center justify-center"><i class="fa-solid fa-gear text-slate-500"></i></div> Settings</h2>
+                    <button @click="isSettingsOpen = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl transition active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="p-8 text-center bg-white dark:bg-[#0a0a0a]">
+                    <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-8">Manage local application state.</p>
+                    <button @click="isRebootConfirmOpen = true" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-500 border border-red-200 dark:border-red-900/50 font-bold py-4 rounded-2xl transition active:scale-95 flex items-center justify-center gap-3 btn-edge-glow-red">
+                        <i class="fa-solid fa-power-off"></i> FORMAT SYSTEM
+                    </button>
+                </div>
+            </div>
+            <div x-show="isRebootConfirmOpen" style="display: none;">
+                <div class="bg-red-600 p-6 flex justify-center items-center text-white">
+                    <h2 class="text-xl font-extrabold flex items-center gap-2 animate-pulse"><i class="fa-solid fa-triangle-exclamation"></i> CRITICAL WARNING</h2>
+                </div>
+                <div class="p-8 text-center bg-white dark:bg-[#0a0a0a]">
+                    <p class="text-base font-extrabold text-slate-800 dark:text-white mb-2">Initialize System Wipe?</p>
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-8 bg-slate-50 dark:bg-[#111111] p-4 rounded-xl border border-slate-200 dark:border-slate-800">This will permanently erase ALL local data. Archive, Tests, Syllabus, XP, and Backlogs will be lost forever.</p>
+                    <div class="flex gap-3">
+                        <button @click="isRebootConfirmOpen = false" class="flex-1 bg-slate-100 dark:bg-[#111111] hover:bg-slate-200 dark:hover:bg-[#1a1a1a] text-slate-800 dark:text-white font-bold py-4 rounded-2xl transition active:scale-95 border border-slate-200 dark:border-slate-800">Cancel</button>
+                        <button @click="executeReboot" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-2xl transition shadow-xl shadow-red-500/20 active:scale-95 btn-edge-glow-red">ERASE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. PENDING STAFFS (BACKLOG VAULT) -->
+    <div x-show="isPendingOpen" x-cloak class="fixed inset-0 z-[100] flex justify-center items-center px-4">
+        <div x-show="isPendingOpen" x-transition.opacity @click="isPendingOpen = false" class="absolute inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-md transition-colors"></div>
+        <div x-show="isPendingOpen" x-transition.scale class="relative w-full max-w-lg bg-white dark:bg-[#0a0a0a] rounded-[2rem] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+            <div class="bg-red-500 p-6 flex justify-between items-center text-white">
+                <h2 class="text-xl font-extrabold flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div> Pending Vault</h2>
+                <button @click="isPendingOpen = false" class="text-white/80 hover:text-white text-xl transition active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 max-h-[60vh] overflow-y-auto space-y-3 bg-slate-50 dark:bg-[#050505]">
+                <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-4 bg-white dark:bg-[#111111] p-4 rounded-xl border border-slate-200 dark:border-slate-800">Tasks left unfinished on previous days. Clear them to remove this burden.</p>
+                <template x-for="task in backlog" :key="task.id">
+                    <div class="flex items-center justify-between p-4 bg-white dark:bg-[#111111] rounded-2xl border border-red-200 dark:border-red-900/40 shadow-sm">
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="task.text"></span>
+                        <button @click="resolveBacklog(task.id)" class="text-xs bg-green-500 hover:bg-green-600 text-white font-bold px-4 py-2.5 rounded-xl transition active:scale-95 shadow-md shadow-green-500/20 btn-edge-glow">Resolve</button>
+                    </div>
+                </template>
+                <div x-show="backlog.length === 0" class="text-center text-slate-500 text-sm mt-8 font-bold p-6 border-dashed border-2 border-slate-200 dark:border-slate-800 rounded-2xl">Vault is clear. Excellent discipline!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WIDE PROFESSIONAL FOOTER -->
+    <footer x-show="isUnlocked" x-cloak class="w-full bg-white dark:bg-[#050505] border-t border-slate-200 dark:border-slate-800/80 py-10 mt-auto relative z-20 transition-colors">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+            <div>
+                <p class="text-slate-800 dark:text-slate-200 font-sans font-extrabold tracking-wide capitalize text-base">© 2026 Saksham S. Itkare</p>
+                <p class="text-slate-500 dark:text-slate-500 text-xs mt-1 font-bold tracking-wider uppercase">System Architecture Active</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="https://www.youtube.com/@X40DE" target="_blank" class="text-slate-600 dark:text-slate-400 hover:text-white hover:bg-red-600 transition flex items-center gap-2 font-bold text-sm bg-slate-100 dark:bg-[#111111] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 active:scale-95 group btn-edge-glow">
+                    <i class="fa-brands fa-youtube text-lg text-red-500 group-hover:text-white transition"></i> YouTube
+                </a>
+                <a href="https://link.yeolpumta.com/P3R5cGU9Z3JvdXBJbnZpdGUmaWQ9NzAzMzkzMg==" target="_blank" class="text-slate-600 dark:text-slate-400 hover:text-white hover:bg-brand-500 transition flex items-center gap-2 font-bold text-sm bg-slate-100 dark:bg-[#111111] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 active:scale-95 group btn-edge-glow">
+                    <i class="fa-solid fa-users text-brand-500 group-hover:text-white transition"></i> YPT Group
+                </a>
+                <a href="https://www.pw.live/study-v2/study" target="_blank" class="text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-500 transition flex items-center gap-2 font-bold text-sm bg-slate-100 dark:bg-[#111111] px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 active:scale-95 group btn-edge-glow">
+                    <i class="fa-solid fa-graduation-cap text-blue-500 group-hover:text-white transition"></i> PW Batch
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS LOGIC -->
+    <script>
+        // X40DE Cinematic Trigger Function (ANIME GIRL CELEBRATION)
+        const successMessages = [
+            "Keep it up, Champion! 🔥", "Target Secured! Proud of you. 💖", "One step closer to IIT! 🚀",
+            "You're unstoppable! Keep grinding. ⚡", "Excellent discipline! See you at the top. 👑",
+            "Mission Accomplished! 🎯", "Another module crushed! Awesome work. 🌟",
+            "Syllabus shrinking, confidence growing! 💪", "Perfect execution. Rest and reload! 🔋",
+            "Your 2027 self is thanking you right now! ✨"
+        ];
+
+        function triggerX40DECompletion() {
+            if (document.getElementById('x40de-celebration-id')) return;
+            const wrapper = document.createElement('div');
+            wrapper.id = 'x40de-celebration-id';
+            wrapper.className = 'x40de-celebration-wrapper';
+            const randomMsg = successMessages[Math.floor(Math.random() * successMessages.length)];
+
+            // Using a highly reliable transparent Anime-style GIF + Custom CSS Glow + Moved UP
+            wrapper.innerHTML = `
+                <div class="x40de-backdrop x40de-glass-enter"></div>
+                <div class="x40de-character-box x40de-character-enter">
+                    <img src="https://media.tenor.com/2Xy1700VvPMAAAAi/anime-happy.gif" class="x40de-anime-img" alt="Anime Celebration">
+                    <div class="x40de-anime-bubble">${randomMsg}</div>
+                </div>
+            `;
+            document.body.appendChild(wrapper);
+
+            setTimeout(() => {
+                const backdrop = wrapper.querySelector('.x40de-backdrop');
+                const charBox = wrapper.querySelector('.x40de-character-box');
+                if (backdrop) { backdrop.classList.remove('x40de-glass-enter'); backdrop.classList.add('x40de-glass-exit'); }
+                if (charBox) { charBox.classList.remove('x40de-character-enter'); charBox.classList.add('x40de-character-exit'); }
+                setTimeout(() => { if (document.body.contains(wrapper)) wrapper.remove(); }, 600);
+            }, 3500); 
+        }
+
+        window.x40deChart = null;
+
+        const createChapter = (id, name) => ({ id, name, main: false, revision: false, dpp: false, module: false, pyq: false });
+        const defaultSyllabus = {
+            physics: {
+                class11: [ createChapter('p11_1', 'Mathematical Tools & Vectors'), createChapter('p11_2', 'Kinematics'), createChapter('p11_3', 'Laws of Motion'), createChapter('p11_4', 'Work Energy Power'), createChapter('p11_5', 'Centre of Mass & Collision'), createChapter('p11_6', 'Rotational Motion'), createChapter('p11_7', 'Gravitation'), createChapter('p11_8', 'Properties of Solids & Fluids'), createChapter('p11_9', 'Simple Harmonic Motion'), createChapter('p11_10', 'Waves'), createChapter('p11_11', 'Thermal Physics') ],
+                class12: [ createChapter('p12_1', 'Electrostatics'), createChapter('p12_2', 'Gauss Law & Capacitance'), createChapter('p12_3', 'Current Electricity'), createChapter('p12_4', 'Magnetic Effects of Current'), createChapter('p12_5', 'Electromagnetic Induction'), createChapter('p12_6', 'Alternating Current'), createChapter('p12_7', 'Ray Optics'), createChapter('p12_8', 'Wave Optics'), createChapter('p12_9', 'Modern Physics'), createChapter('p12_10', 'Semiconductors & EM Waves') ]
+            },
+            chemistry: {
+                class11: [ createChapter('c11_1', 'Mole Concept'), createChapter('c11_2', 'Atomic Structure'), createChapter('c11_3', 'Periodic Classification'), createChapter('c11_4', 'Chemical Bonding'), createChapter('c11_5', 'Gaseous State & Redox'), createChapter('c11_6', 'Chemical Thermodynamics'), createChapter('c11_7', 'Chemical Equilibrium'), createChapter('c11_8', 'Ionic Equilibrium'), createChapter('c11_9', 'Nomenclature & GOC'), createChapter('c11_10', 'Hydrocarbons') ],
+                class12: [ createChapter('c12_1', 'Solutions'), createChapter('c12_2', 'Electrochemistry'), createChapter('c12_3', 'Chemical Kinetics'), createChapter('c12_4', 'Coordination Compounds'), createChapter('c12_5', 'd- & f-Block Elements'), createChapter('c12_6', 'p-Block Elements'), createChapter('c12_7', 'Haloalkanes & Haloarenes'), createChapter('c12_8', 'Alcohols Phenols Ethers'), createChapter('c12_9', 'Aldehydes Ketones & Acids'), createChapter('c12_10', 'Amines & Nitrogen'), createChapter('c12_11', 'Biomolecules & Polymers') ]
+            },
+            maths: {
+                class11: [ createChapter('m11_1', 'Sets, Relations & Functions'), createChapter('m11_2', 'Quadratic Equations'), createChapter('m11_3', 'Sequence & Series'), createChapter('m11_4', 'Complex Numbers'), createChapter('m11_5', 'Trigonometry'), createChapter('m11_6', 'Permutations & Combinations'), createChapter('m11_7', 'Binomial Theorem'), createChapter('m11_8', 'Straight Lines'), createChapter('m11_9', 'Circles'), createChapter('m11_10', 'Conic Sections'), createChapter('m11_11', 'Limits & Derivatives') ],
+                class12: [ createChapter('m12_1', 'Functions & Inverse Trig'), createChapter('m12_2', 'Matrices & Determinants'), createChapter('m12_3', 'Continuity & Differentiability'), createChapter('m12_4', 'Applications of Derivatives'), createChapter('m12_5', 'Indefinite Integration'), createChapter('m12_6', 'Definite Integration & Area'), createChapter('m12_7', 'Differential Equations'), createChapter('m12_8', 'Vector Algebra'), createChapter('m12_9', '3D Geometry'), createChapter('m12_10', 'Probability') ]
+            }
+        };
+
+        const defaultDaily = {
+            physics: { lecture: false, revision: false, hw: false },
+            chemistry: { lecture: false, revision: false, hw: false },
+            maths: { lecture: false, revision: false, hw: false }
+        };
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('studyDashboard', () => ({
+                isUnlocked: false, lockPasswordInput: '', lockAttempts: 0, lockTimeoutEnd: null, timeRemaining: '',
+                isLoggedIn: false, isRebooting: false, usernameInput: '', username: 'Saksham', loaded: false,
+                isDark: true, isHistoryOpen: false, isPendingOpen: false, isSettingsOpen: false, isRebootConfirmOpen: false,
+                lastResetTimestamp: null,
+                
+                // AI Coach State
+                isSupportOpen: false, supportInput: '', isSupportTyping: false, coachLang: 'en',
+                supportMessages: [],
+                
+                // Data State
+                xp: 0, level: 1, goalXp: 100, activeTab: 'physics',
+                todoInput: '', journal: '', todos: [], backlog: [], history: [], toasts: [],
+                testDatabase: [], syllabus: {}, dailyPlanner: {},
+                newTestName: '', newTestSubject: 'Full Syllabus (PCM)', newTestMarks: '', newTestTotal: '300',
+                
+                countdowns: [
+                    { title: 'JEE Main 1 (Jan 2027)', target: new Date('Jan 5, 2027 00:00:00').getTime(), timeLeft: 'Loading...' },
+                    { title: 'JEE Main 2 (Apr 2027)', target: new Date('Apr 1, 2027 00:00:00').getTime(), timeLeft: 'Loading...' },
+                    { title: 'JEE Advanced 2027', target: new Date('May 25, 2027 00:00:00').getTime(), timeLeft: 'Loading...' }
+                ],
+                
+                init() {
+                    if (sessionStorage.getItem('x40de_unlocked') === 'true') {
+                        this.isUnlocked = true;
+                    }
+
+                    try {
+                        const savedData = JSON.parse(localStorage.getItem('x40deData'));
+                        if (savedData) {
+                            this.isLoggedIn = savedData.isLoggedIn || false; this.username = savedData.username || 'Saksham';
+                            this.isDark = savedData.isDark ?? true; this.xp = savedData.xp || 0; this.level = savedData.level || 1;
+                            this.goalXp = savedData.goalXp || 100; this.todos = savedData.todos || []; 
+                            this.backlog = savedData.backlog || []; this.journal = savedData.journal || ''; 
+                            this.history = savedData.history || []; this.lastResetTimestamp = savedData.lastResetTimestamp || null;
+                            this.coachLang = savedData.coachLang || 'en'; this.testDatabase = savedData.testDatabase || [];
+                            this.syllabus = savedData.syllabus || JSON.parse(JSON.stringify(defaultSyllabus));
+                            this.dailyPlanner = savedData.dailyPlanner || JSON.parse(JSON.stringify(defaultDaily));
+                            this.lockAttempts = savedData.lockAttempts || 0;
+                            this.lockTimeoutEnd = savedData.lockTimeoutEnd || null;
+                        } else {
+                            this.syllabus = JSON.parse(JSON.stringify(defaultSyllabus));
+                            this.dailyPlanner = JSON.parse(JSON.stringify(defaultDaily));
+                        }
+                    } catch (e) { console.error(e); }
+
+                    this.startLockTimer();
+                    this.check4AMAutoReset(); setInterval(() => this.check4AMAutoReset(), 60000);
+                    this.updateCountdowns(); setInterval(() => this.updateCountdowns(), 1000);
+                    
+                    // Fixed: Initialize Particles immediately, but also handles theme changes
+                    setTimeout(() => this.initParticles(), 100);
+                    
+                    if (this.isUnlocked && this.isLoggedIn) { 
+                        setTimeout(() => { this.loaded = true; }, 300);
+                        setTimeout(() => this.initChart(), 600); 
+                    }
+                },
+
+                // --- SECURITY LOCK LOGIC ---
+                startLockTimer() {
+                    setInterval(() => {
+                        if (this.lockTimeoutEnd) {
+                            const now = Date.now();
+                            if (now >= this.lockTimeoutEnd) {
+                                this.lockTimeoutEnd = null;
+                                this.lockAttempts = 0;
+                                this.saveData();
+                            } else {
+                                const diff = Math.floor((this.lockTimeoutEnd - now) / 1000);
+                                const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                                const s = String(diff % 60).padStart(2, '0');
+                                this.timeRemaining = `${m}:${s}`;
+                            }
+                        }
+                    }, 1000);
+                },
+
+                unlockSystem() {
+                    if(this.lockTimeoutEnd && Date.now() < this.lockTimeoutEnd) return;
+
+                    if (this.lockPasswordInput === '@GALAX') {
+                        this.isUnlocked = true;
+                        sessionStorage.setItem('x40de_unlocked', 'true');
+                        this.lockAttempts = 0;
+                        this.lockTimeoutEnd = null;
+                        this.lockPasswordInput = '';
+                        this.saveData();
+                        this.triggerToast('System Decrypted. Access Granted.', 'reward');
+                        if (this.isLoggedIn) {
+                            setTimeout(() => { this.loaded = true; }, 300);
+                            setTimeout(() => this.initChart(), 600); 
+                        }
+                    } else {
+                        this.lockAttempts++;
+                        if(this.lockAttempts >= 3) {
+                            this.lockTimeoutEnd = Date.now() + 5 * 60 * 1000;
+                            this.triggerToast('System Locked. Too many failed attempts.', 'danger');
+                        } else {
+                            this.triggerToast(`Access Denied. ${3 - this.lockAttempts} attempts remaining.`, 'danger');
+                        }
+                        this.lockPasswordInput = '';
+                        this.saveData();
+                    }
+                },
+
+                get currentSuggestions() {
+                    return this.coachLang === 'en' 
+                        ? ["Backlogs piling up", "Feeling sleepy", "Phone is distracting me", "Low mock scores", "Maths is tough", "I feel like giving up"]
+                        : ["Backlog bohot ho gaya", "Padhte hue neend aati hai", "Phone distract kar raha", "Mock me marks kam hain", "Maths samajh nahi aa rahi", "Haar maan ne ka man kar raha"];
+                },
+
+                triggerToast(message, type = 'success') {
+                    const id = Date.now(); this.toasts.push({ id, message, type });
+                    setTimeout(() => { this.toasts = this.toasts.filter(t => t.id !== id); }, 3500);
+                },
+
+                triggerReward() {
+                    triggerX40DECompletion();
+                },
+
+                login() {
+                    if (this.usernameInput.trim().length > 0) {
+                        this.username = this.usernameInput.trim(); this.isLoggedIn = true;
+                        if(!this.lastResetTimestamp) { this.lastResetTimestamp = Date.now(); }
+                        this.saveData(); this.initParticles(); this.triggerToast('Welcome to the Zone.', 'reward');
+                        setTimeout(() => { this.loaded = true; }, 300);
+                        setTimeout(() => this.initChart(), 600);
+                    }
+                },
+
+                check4AMAutoReset() {
+                    if(!this.isLoggedIn) return;
+                    const now = new Date(); let current4AM = new Date(); current4AM.setHours(4, 0, 0, 0);
+                    if (now.getHours() < 4) { current4AM.setDate(current4AM.getDate() - 1); }
+                    const current4AMTime = current4AM.getTime();
+
+                    if (!this.lastResetTimestamp) { this.lastResetTimestamp = current4AMTime; this.saveData(); return; }
+                    if (this.lastResetTimestamp < current4AMTime) {
+                        if (this.journal || this.todos.filter(t => t.done).length > 0) {
+                            this.history.push({
+                                id: Date.now(),
+                                date: new Date(this.lastResetTimestamp).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }),
+                                journal: this.journal, completedTodos: this.todos.filter(t => t.done).map(t => t.text)
+                            });
+                        }
+                        const incomplete = this.todos.filter(t => !t.done);
+                        if (incomplete.length > 0) { this.backlog.push(...incomplete); }
+
+                        this.journal = ''; this.todos = [];
+                        this.dailyPlanner = JSON.parse(JSON.stringify(defaultDaily));
+                        
+                        this.lastResetTimestamp = Date.now(); this.saveData();
+                        this.triggerToast('4:00 AM Auto-Reset Complete. Fresh slate.', 'danger');
+                    }
+                },
+
+                manualJournalSave() { 
+                    if (!this.journal || this.journal.trim() === '') {
+                        this.triggerToast('Please write something before saving.', 'danger');
+                        return;
+                    }
+                    this.saveData(); 
+                    this.triggerToast('Journal Secured Successfully.', 'success'); 
+                },
+
+                executeReboot() {
+                    this.isRebooting = true;
+                    setTimeout(() => {
+                        localStorage.removeItem('x40deData');
+                        this.isLoggedIn = false; this.isSettingsOpen = false; this.isRebootConfirmOpen = false; this.loaded = false;
+                        this.usernameInput = ''; this.history = []; this.todos = []; this.backlog = []; this.testDatabase = [];
+                        this.journal = ''; this.xp = 0; this.level = 1; this.goalXp = 100; this.lastResetTimestamp = null;
+                        this.syllabus = JSON.parse(JSON.stringify(defaultSyllabus));
+                        this.dailyPlanner = JSON.parse(JSON.stringify(defaultDaily));
+                        this.supportMessages = []; this.lockAttempts = 0; this.lockTimeoutEnd = null;
+                        if (window.x40deChart) { window.x40deChart.destroy(); window.x40deChart = null; }
+                        this.isRebooting = false; this.triggerToast('System Formatted.', 'danger');
+                    }, 2000);
+                },
+
+                handleDailyChange(isChecked) {
+                    if(isChecked) {
+                        this.addXp(10);
+                        this.triggerToast('Daily Target Hit! +10 XP', 'reward');
+                    } else {
+                        this.xp = Math.max(0, this.xp - 10);
+                        this.triggerToast('Target Unmarked. -10 XP', 'danger');
+                    }
+                    this.saveData();
+                },
+
+                getColorClass(subject, isText = false) {
+                    if (subject === 'physics') return isText ? 'text-blue-500' : 'text-blue-400';
+                    if (subject === 'chemistry') return isText ? 'text-green-500' : 'text-green-400';
+                    return isText ? 'text-purple-500' : 'text-purple-400';
+                },
+                getBgColorClass(subject) {
+                    if (subject === 'physics') return 'bg-blue-500';
+                    if (subject === 'chemistry') return 'bg-green-500';
+                    return 'bg-purple-500';
+                },
+
+                handleMainChange(isChecked, chapter) {
+                    let prevChecked = 0;
+                    if(chapter.revision) prevChecked++; if(chapter.dpp) prevChecked++;
+                    if(chapter.module) prevChecked++; if(chapter.pyq) prevChecked++;
+
+                    chapter.revision = isChecked; chapter.dpp = isChecked; chapter.module = isChecked; chapter.pyq = isChecked;
+                    
+                    if(isChecked) { 
+                        let xpToGive = (4 - prevChecked) * 5;
+                        if(xpToGive > 0) { this.addXp(xpToGive); this.triggerToast('Chapter Mastered! +' + xpToGive + ' XP', 'reward'); this.triggerReward(); }
+                    } else { 
+                        let xpToTake = prevChecked * 5;
+                        if(xpToTake > 0) { this.xp = Math.max(0, this.xp - xpToTake); this.triggerToast('Chapter Unmarked. -' + xpToTake + ' XP', 'danger'); }
+                    }
+                    this.saveData();
+                },
+
+                handleSubChange(isChecked, chapter) {
+                    if(isChecked) { this.addXp(5); this.triggerToast('Micro-Task Secured! +5 XP', 'reward'); } 
+                    else { this.xp = Math.max(0, this.xp - 5); this.triggerToast('Task Unmarked. -5 XP', 'danger'); }
+                    
+                    const wasMain = chapter.main;
+                    chapter.main = (chapter.revision && chapter.dpp && chapter.module && chapter.pyq);
+                    
+                    if (chapter.main && !wasMain && isChecked) {
+                        this.triggerToast('Chapter Mastered!', 'reward');
+                        this.triggerReward();
+                    }
+                    
+                    this.saveData();
+                },
+
+                getChapterProgress(chapter) {
+                    let ticks = 0;
+                    if(chapter.revision) ticks++; if(chapter.dpp) ticks++;
+                    if(chapter.module) ticks++; if(chapter.pyq) ticks++;
+                    return (ticks / 4) * 100;
+                },
+
+                calcSubject(subject) {
+                    let totalItems = 0; let completedItems = 0;
+                    const subData = this.syllabus[subject];
+                    const allChapters = [...subData.class11, ...subData.class12];
+                    allChapters.forEach(chap => {
+                        totalItems += 4;
+                        if(chap.revision) completedItems++; if(chap.dpp) completedItems++;
+                        if(chap.module) completedItems++; if(chap.pyq) completedItems++;
+                    });
+                    if (totalItems === 0) return 0;
+                    return Math.round((completedItems / totalItems) * 100);
+                },
+
+                calcOverall() {
+                    let totalItems = 0; let completedItems = 0;
+                    Object.values(this.syllabus).forEach(subjectData => {
+                        const allChapters = [...subjectData.class11, ...subjectData.class12];
+                        allChapters.forEach(chap => {
+                            totalItems += 4;
+                            if(chap.revision) completedItems++; if(chap.dpp) completedItems++;
+                            if(chap.module) completedItems++; if(chap.pyq) completedItems++;
+                        });
+                    });
+                    if (totalItems === 0) return 0;
+                    return Math.round((completedItems / totalItems) * 100);
+                },
+
+                toggleLanguage() { this.coachLang = this.coachLang === 'en' ? 'hi' : 'en'; this.saveData(); },
+
+                askSupport() {
+                    if(!this.supportInput.trim()) return;
+                    this.supportMessages.push({ id: Date.now(), role: 'user', text: this.supportInput });
+                    const inputTxt = this.supportInput.toLowerCase();
+                    this.supportInput = ''; this.isSupportTyping = true;
+                    
+                    setTimeout(() => { const box = document.getElementById('chat-container'); if(box) box.scrollTop = box.scrollHeight; }, 100);
+
+                    setTimeout(() => {
+                        this.isSupportTyping = false;
+                        let reply = "";
+                        
+                        if (inputTxt.includes('hi') || inputTxt.includes('hello') || inputTxt.includes('hey') || inputTxt.includes('sup') || inputTxt.includes('wassup')) {
+                            reply = this.coachLang === 'en' ? "Hey my babe! How are you goin on? 💖 Ready to crush today's targets? Let's make it count! 🔥" : "Hey my babe! Kaisi chal rahi hai taiyari? 💖 Aaja aaj milke aag lagate hain! 🔥";
+                        }
+                        else if (inputTxt.includes('kal') || inputTxt.includes('tomorrow') || inputTxt.includes('later') || inputTxt.includes('baad me') || inputTxt.includes('procrastinat')) {
+                            reply = this.coachLang === 'en' ? "'I will do it tomorrow' is the biggest lie you tell yourself. Tomorrow never comes. Count to 3, open the book, and start right NOW. Action creates momentum." : "'Kal se padhunga' wali aadat tujhe barbaad kar degi bhai. Kal kabhi nahi aata. Abhi uth, 3 tak gin, aur kitaab khol. Action le, result apne aap aayega!";
+                        }
+                        else if (inputTxt.includes('sleep') || inputTxt.includes('neend') || inputTxt.includes('tired') || inputTxt.includes('aalas') || inputTxt.includes('lazy')) {
+                            reply = this.coachLang === 'en' ? "Feeling sleepy? Stand up right now. Splash ice-cold water on your face, do 10 pushups, and sit back down. Laziness is a choice. Choose discipline!" : "Bhai neend aa rahi hai? Abhi uth, thande paani se muh dho aur 10 pushups maar. Aalas tera career kha jayega, uth aur padhne baith!";
+                        } 
+                        else if (inputTxt.includes('backlog') || inputTxt.includes('pending') || inputTxt.includes('piche') || inputTxt.includes('behind')) {
+                            reply = this.coachLang === 'en' ? "Stop looking at the mountain of backlogs. It causes panic. Just pick ONE chapter. Set a 45-minute timer and start. Action kills anxiety. Let's go!" : "Bhai lamba saans le. Poora backlog ek sath mat dekh, phat jayegi. Bas ek chota topic utha aur 45 minute timer laga ke baith ja. Start karega tabhi khatam hoga!";
+                        } 
+                        else if (inputTxt.includes('phone') || inputTxt.includes('distract') || inputTxt.includes('insta') || inputTxt.includes('reels') || inputTxt.includes('youtube') || inputTxt.includes('strategy')) {
+                            reply = this.coachLang === 'en' ? "Your phone and 'strategy videos' are stealing your IIT seat. Put it in another room for 2 hours. The world will not end. Your future self in 2027 will thank you." : "Tera phone aur YouTube ki strategy videos teri IIT ki seat kha rahe hain bhai. Unko dusre kamre mein fek de 2 ghante ke liye. Duniya wahi rahegi, tu apni rank bacha le. Lock in kar!";
+                        } 
+                        else if (inputTxt.includes('mock') || inputTxt.includes('score') || inputTxt.includes('marks') || inputTxt.includes('kam') || inputTxt.includes('fail') || inputTxt.includes('silly')) {
+                            reply = this.coachLang === 'en' ? "Mock tests are just X-Rays. They show you where your bones are broken. Silly mistakes happen when your brain rushes faster than your pen. Drop your ego, analyze every mistake, and fix it." : "Mock test ke marks aaina hote hain bhai, final result nahi. Silly mistake tab hoti hai jab dimaag pen se tez bhagta hai. Demotivate mat ho, galtiyan pakad aur theek kar!";
+                        }
+                        else if (inputTxt.includes('anxiety') || inputTxt.includes('tension') || inputTxt.includes('fear') || inputTxt.includes('dar') || inputTxt.includes('overthink')) {
+                            reply = this.coachLang === 'en' ? "Stop living in 2027. You are overthinking the result instead of focusing on the process. Take a deep breath. Just focus on surviving and winning the next 1 hour." : "Tu 2027 ka soch ke apna aaj kharab kar raha hai. Result tere hath mein nahi hai, mehnat hai. Lamba saans le, aur sirf agle 1 ghante pe focus kar.";
+                        }
+                        else if (inputTxt.includes('crush') || inputTxt.includes('gf') || inputTxt.includes('bf') || inputTxt.includes('breakup') || inputTxt.includes('pyaar') || inputTxt.includes('love')) {
+                            reply = this.coachLang === 'en' ? "Love is great, but getting into your dream college is better. Don't let temporary emotions ruin your permanent architecture. They will respect you more when you succeed." : "Pyaar mohobbat dhoka hai, padh le bhai mauka hai! 💖 Tera career ban jayega to sab piche aayenge. Abhi focus sirf apni padhai pe rakh, distract mat ho!";
+                        }
+                        else if (inputTxt.includes('math') || inputTxt.includes('calculus') || inputTxt.includes('algebra')) {
+                            reply = this.coachLang === 'en' ? "Math takes patience. Don't look at the solution immediately! Fight with the problem for at least 15 minutes. The struggle is what builds your brain's neural pathways." : "Maths mein time lagta hai mere bhai. Turant solution mat dekh. Kam se kam 15 minute question ke sath dangal kar, tera dimaag wahi se banega.";
+                        }
+                        else if (inputTxt.includes('physics') || inputTxt.includes('mechanics') || inputTxt.includes('apply')) {
+                            reply = this.coachLang === 'en' ? "Physics is about visualization, not mugging up formulas. Understand what is physically happening. Draw a clear, large diagram first—half the question dies right there!" : "Physics ko ratta mat maar. Soch ki actually ho kya raha hai real life mein. Sabse pehle ek clear diagram bana, aada question wahi solve ho jayega.";
+                        }
+                        else if (inputTxt.includes('chem') || inputTxt.includes('organic') || inputTxt.includes('inorganic') || inputTxt.includes('ratta')) {
+                            reply = this.coachLang === 'en' ? "Organic needs daily writing of mechanisms. Inorganic needs daily morning reading. Physical is just math. Stop treating all three like the exact same subject!" : "Organic roz likh ke dekhni padti hai. Inorganic roz subah uth ke padhni padti hai. Teeno chemistry ko ek jaisa padhna band kar bhai, strategy badal.";
+                        }
+                        else if (inputTxt.includes('burnout') || inputTxt.includes('exhaust') || inputTxt.includes('thak') || inputTxt.includes('break')) {
+                            reply = this.coachLang === 'en' ? "You are burnt out because you don't take guilt-free breaks. Close the books for 2 hours. Go out, walk, play, or sleep. Zero guilt. Then return with full aggression." : "Thak gaya hai na? Kyunki break lete time bhi tujhe guilt hota hai. 2 ghante ke liye sab band kar, chill maar ya so ja. Phir fresh mind se wapas aana aag lagane.";
+                        }
+                        else if (inputTxt.includes('forget') || inputTxt.includes('bhul') || inputTxt.includes('revise') || inputTxt.includes('yaad')) {
+                            reply = this.coachLang === 'en' ? "Forgetting is human. That's why Active Recall exists. Stop just reading highlighted texts. Close the book, take a blank paper, and write whatever you remember." : "Bhulna normal hai bhai, insaan hai tu. Ratta mat maar. Kitaab band kar aur blank paper pe likh jo yaad aa raha hai. Active recall se hi concept dimaag me chipkega.";
+                        }
+                        else if (inputTxt.includes('friend') || inputTxt.includes('dost') || inputTxt.includes('ahead') || inputTxt.includes('aage') || inputTxt.includes('compare')) {
+                            reply = this.coachLang === 'en' ? "Your friend's journey is not yours. Comparison is the thief of joy. Put your blinkers on like a racehorse and run your own race. Let them do whatever they want." : "Dost ka syllabus kitna hua usse tujhe kya lena dena? Apna dekh. Race ke ghode ki tarah aankh pe patti baandh aur apni race daud. Doosro ko dekhna band kar.";
+                        }
+                        else if (inputTxt.includes('time') || inputTxt.includes('manage') || inputTxt.includes('routine') || inputTxt.includes('schedule') || inputTxt.includes('consisten')) {
+                            reply = this.coachLang === 'en' ? "Studying 14 hours one day and 0 hours the next is useless. Stop making strict timetables. Make a simple list of 3 non-negotiable tasks daily. Consistency beats intensity." : "Ek din 14 ghante aur agle din zero padhna bakwas hai. 14 ghante ka time-table mat bana. Din ke bas 3 sabse important task likh, aur unko roz khatam kar. Consistency hi king hai.";
+                        }
+                        else if (inputTxt.includes('quit') || inputTxt.includes('give up') || inputTxt.includes('haar') || inputTxt.includes('drop') || inputTxt.includes('parent') || inputTxt.includes('family')) {
+                            reply = this.coachLang === 'en' ? "Thinking of quitting because of the pressure? Remember why you started. Use the pressure as fuel, not weight. Every topper feels like giving up, but they don't. Keep fighting." : "Haar maan raha hai ya ghar walo ka pressure hai? Ek baar yaad kar tune shuru kyun kiya tha. Is pressure ko apna hathiyar bana, bojh mat banne de. Sher ban, darr mat!";
+                        }
+                        else {
+                            reply = this.coachLang === 'en' ? "I hear you. But remember, motivation is highly unreliable. Discipline is the only metric that matters. Put your head down, trust the process, and execute the protocol regardless of how you feel." : "Bhai, main samajh raha hu. Par dekh, motivation roz-roz nahi aayega, discipline roz kaam aayega. Tension lene se syllabus khatam nahi hoga. Chup-chaap baith, focus kar aur apna target poora kar. Tujhse hi hoga!";
+                        }
+
+                        this.supportMessages.push({ id: Date.now(), role: 'system', text: reply });
+                        setTimeout(() => { const box = document.getElementById('chat-container'); if(box) box.scrollTop = box.scrollHeight; }, 100);
+                    }, 1500);
+                },
+
+                deleteHistoryLog(index) { this.history.splice(index, 1); this.saveData(); this.triggerToast('Archive record deleted.', 'danger'); },
+
+                addTest() {
+                    if (!this.newTestName || this.newTestMarks === '' || this.newTestTotal === '') return;
+                    const marks = parseFloat(this.newTestMarks); const total = parseFloat(this.newTestTotal);
+                    if (marks > total) { this.triggerToast('Marks cannot exceed total.', 'danger'); return; }
+
+                    const percentage = ((marks / total) * 100).toFixed(2);
+                    const dateStr = new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                    this.testDatabase.push({ id: Date.now(), date: dateStr, name: this.newTestName, subject: this.newTestSubject, marksObtained: marks, totalMarks: total, percentage: parseFloat(percentage) });
+                    this.newTestName = ''; this.newTestMarks = ''; this.newTestTotal = '300';
+                    this.saveData(); this.updateChart(); this.triggerToast('Test Logged Successfully!', 'reward');
+                },
+
+                deleteTestRecord(id) {
+                    if(confirm("Delete this test record?")) {
+                        this.testDatabase = this.testDatabase.filter(t => t.id !== id);
+                        this.saveData(); this.updateChart(); this.triggerToast('Test record removed.', 'danger');
+                    }
+                },
+
+                initChart() {
+                    setTimeout(() => {
+                        const ctxElement = document.getElementById('growthChart');
+                        if (!ctxElement) return;
+                        if (window.x40deChart) { window.x40deChart.destroy(); }
+                        const ctx = ctxElement.getContext('2d');
+                        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                        gradient.addColorStop(0, 'rgba(99, 102, 241, 0.6)'); gradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+                        window.x40deChart = new Chart(ctx, {
+                            type: 'line',
+                            data: { labels: [], datasets: [{ label: 'Percentage (%)', data: [], borderColor: '#6366f1', borderWidth: 3, backgroundColor: gradient, fill: true, tension: 0.4, pointBackgroundColor: '#000000', pointBorderColor: '#6366f1', pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 }] },
+                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#111111', titleFont: { family: 'Plus Jakarta Sans' }, bodyFont: { family: 'Plus Jakarta Sans', weight: 'bold' }, padding: 12, borderColor: '#334155', borderWidth: 1 } }, scales: { y: { min: 0, max: 100, grid: { color: this.isDark ? '#1e293b' : '#e2e8f0' }, ticks: { color: '#64748b', font: { family: 'Plus Jakarta Sans' }, callback: function(value) { return value + '%' } } }, x: { grid: { display: false }, ticks: { color: '#64748b', font: { family: 'Plus Jakarta Sans' } } } } }
+                        });
+                        this.updateChart();
+                    }, 100);
+                },
+
+                updateChart() {
+                    if (!window.x40deChart) return;
+                    const sortedData = [...this.testDatabase].sort((a, b) => a.id - b.id);
+                    window.x40deChart.data.labels = sortedData.map(t => t.name.length > 12 ? t.name.substring(0,12)+'...' : t.name);
+                    window.x40deChart.data.datasets[0].data = sortedData.map(t => t.percentage);
+                    window.x40deChart.update();
+                },
+
+                saveData() {
+                    localStorage.setItem('x40deData', JSON.stringify({
+                        isLoggedIn: this.isLoggedIn, username: this.username, isDark: this.isDark,
+                        xp: this.xp, level: this.level, goalXp: this.goalXp,
+                        syllabus: this.syllabus, dailyPlanner: this.dailyPlanner, todos: this.todos, backlog: this.backlog, journal: this.journal, history: this.history,
+                        lastResetTimestamp: this.lastResetTimestamp, coachLang: this.coachLang, testDatabase: this.testDatabase,
+                        lockAttempts: this.lockAttempts, lockTimeoutEnd: this.lockTimeoutEnd
+                    }));
+                },
+
+                toggleTheme() { 
+                    this.isDark = !this.isDark; this.saveData(); this.initParticles();
+                    if(window.x40deChart) { window.x40deChart.options.scales.y.grid.color = this.isDark ? '#1e293b' : '#e2e8f0'; window.x40deChart.update(); }
+                },
+
+                addTodo() {
+                    if (!this.todoInput || this.todoInput.trim() === '') {
+                        this.triggerToast('Please enter a task first.', 'danger');
+                        return;
+                    }
+                    this.todos.push({ id: Date.now(), text: this.todoInput.trim(), done: false });
+                    this.todoInput = ''; this.saveData();
+                },
+
+                deleteTodo(id) { this.todos = this.todos.filter(t => t.id !== id); this.saveData(); },
+                resolveBacklog(id) { this.backlog = this.backlog.filter(t => t.id !== id); this.saveData(); },
+
+                addXp(amount) {
+                    this.xp += amount;
+                    if (this.xp >= this.goalXp) {
+                        this.level += 1; this.xp = this.xp - this.goalXp; this.goalXp = Math.floor(this.goalXp * 1.5);
+                        this.triggerReward(); this.triggerToast(`LEVEL UP! You are now Level ${this.level}`, 'reward');
+                    }
+                },
+
+                get xpPercent() { return Math.min((this.xp / this.goalXp) * 100, 100); },
+
+                updateCountdowns() {
+                    const now = new Date().getTime();
+                    this.countdowns.forEach(exam => {
+                        const distance = exam.target - now;
+                        if (distance < 0) { exam.timeLeft = "Passed"; return; }
+                        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                        const hours = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                        const mins = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                        exam.timeLeft = `${days}d ${hours}h ${mins}m`;
+                    });
+                },
+
+                initParticles() {
+                    // Fix: Clear old particles so they don't glitch when switching themes
+                    const pjs = document.getElementById('particles-js');
+                    if(pjs) pjs.innerHTML = '';
+                    
+                    particlesJS('particles-js', {
+                        "particles": { "number": { "value": 35, "density": { "enable": true, "value_area": 800 } }, "color": { "value": this.isDark ? "#ffffff" : "#6366f1" }, "shape": { "type": "circle" }, "opacity": { "value": 0.2 }, "size": { "value": 3, "random": true }, "line_linked": { "enable": true, "distance": 150, "color": this.isDark ? "#ffffff" : "#6366f1", "opacity": 0.1, "width": 1 }, "move": { "enable": true, "speed": 1 } },
+                        "interactivity": { "events": { "onhover": { "enable": true, "mode": "grab" } }, "modes": { "grab": { "distance": 150, "line_linked": { "opacity": 0.3 } } } },
+                        "retina_detect": true
+                    });
+                }
+            }));
+        });
+    </script>
+</body>
+</html>
